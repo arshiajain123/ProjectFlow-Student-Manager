@@ -19,7 +19,7 @@
 
 1.  **Clone the repository**
     ```bash
-    git clone [https://github.com/YOUR-USERNAME/ProjectFlow.git](https://github.com/YOUR-USERNAME/ProjectFlow.git)
+    git clone [https://github.com/arshiajain123/ProjectFlow.git](https://github.com/arshiajain123/ProjectFlow.git)
     cd ProjectFlow
     ```
 
@@ -37,7 +37,15 @@
     Open your browser and navigate to: `http://127.0.0.1:5001`
 
 ## 📸 Screenshots
-*(Optional: You can upload screenshots of your Login and Dashboard screens here)*
+<img width="959" height="473" alt="Login_page" src="https://github.com/user-attachments/assets/d5e92eb2-8d23-4e76-ae71-e4ee82edf2e0" />
+<img width="959" height="475" alt="Home_page" src="https://github.com/user-attachments/assets/abeb2222-4c0f-44af-9903-568ca84f0896" />
+<img width="237" height="273" alt="Creating_a_task" src="https://github.com/user-attachments/assets/8d13b66b-badc-4652-828e-f302c994dbe1" />
+<img width="263" height="348" alt="Choosing_date" src="https://github.com/user-attachments/assets/6462130d-8f88-4245-b55a-2ecfa1b123f5" />
+<img width="958" height="472" alt="Task_created_and_completed" src="https://github.com/user-attachments/assets/4294aa77-5fa8-4817-8183-61adf555681b" />
+
+
+
+
+
 
 ---
-*Created for Capstone Project 2026*
