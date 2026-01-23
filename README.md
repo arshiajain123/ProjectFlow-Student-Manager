@@ -1,4 +1,3 @@
-# ProjectFlow-Student-Manager
 # 🚀 ProjectFlow - Student Task Management System
 
 **ProjectFlow** is a robust, web-based task management application designed to help students organize their academic workload. It features a secure authentication system, a priority-based dashboard, and a modern dark-mode user interface.
