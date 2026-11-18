@@ -2,10 +2,12 @@ from flask import Flask, render_template_string, request, redirect, url_for, fla
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from datetime import datetime
+import os
+from werkzeug.security import generate_password_hash, check_password_hash
 
 # --- CONFIGURATION ---
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'capstone_secret_key'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or os.urandom(32).hex()
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///project_manager.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -17,7 +19,7 @@ login_manager.login_view = 'login'
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(150), unique=True, nullable=False)
-    password = db.Column(db.String(150), nullable=False)
+    password = db.Column(db.String(256), nullable=False)  # stores a hash, not the real password
     tasks = db.relationship('Task', backref='author', lazy=True)
 
 class Task(db.Model):
@@ -191,9 +193,9 @@ DASHBOARD_UI = """
                     
                     <div class="flex gap-2 mt-4 sm:mt-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition">
                         {% if task.status != 'Done' %}
-                        <a href="{{ url_for('complete_task', id=task.id) }}" class="p-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-white shadow-lg" title="Mark Done"><i class="fa-solid fa-check"></i></a>
+                        <form method="POST" action="{{ url_for('complete_task', id=task.id) }}" class="inline"><button type="submit" class="p-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-white shadow-lg" title="Mark Done"><i class="fa-solid fa-check"></i></button></form>
                         {% endif %}
-                        <a href="{{ url_for('delete_task', id=task.id) }}" class="p-2 bg-red-600 hover:bg-red-500 rounded-lg text-white shadow-lg" title="Delete"><i class="fa-solid fa-trash"></i></a>
+                        <form method="POST" action="{{ url_for('delete_task', id=task.id) }}" class="inline"><button type="submit" class="p-2 bg-red-600 hover:bg-red-500 rounded-lg text-white shadow-lg" title="Delete"><i class="fa-solid fa-trash"></i></button></form>
                     </div>
                 </div>
                 {% endfor %}
@@ -216,7 +218,7 @@ def home():
 def login():
     if request.method == 'POST':
         user = User.query.filter_by(username=request.form['username']).first()
-        if user and user.password == request.form['password']:
+        if user and check_password_hash(user.password, request.form['password']):
             login_user(user)
             return redirect(url_for('dashboard'))
         flash('Invalid Username or Password')
@@ -230,7 +232,7 @@ def register():
         if User.query.filter_by(username=request.form['username']).first():
             flash('Username already exists')
         else:
-            new_user = User(username=request.form['username'], password=request.form['password'])
+            new_user = User(username=request.form['username'], password=generate_password_hash(request.form['password']))
             db.session.add(new_user)
             db.session.commit()
             flash('Account created successfully. Please login.')
@@ -260,7 +262,7 @@ def add_task():
     db.session.commit()
     return redirect(url_for('dashboard'))
 
-@app.route('/complete/<int:id>')
+@app.route('/complete/<int:id>', methods=['POST'])
 @login_required
 def complete_task(id):
     task = Task.query.get_or_404(id)
@@ -269,7 +271,7 @@ def complete_task(id):
         db.session.commit()
     return redirect(url_for('dashboard'))
 
-@app.route('/delete/<int:id>')
+@app.route('/delete/<int:id>', methods=['POST'])
 @login_required
 def delete_task(id):
     task = Task.query.get_or_404(id)
